@@ -1,0 +1,16 @@
+{
+  "name": "ATV 1845 Leipzig",
+  "short_name": "ATV 1845",
+  "description": "Allgemeiner Turnverein zu Leipzig 1845 e.V. – Meldungen, Spielplan und Termine",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F5F2",
+  "theme_color": "#E30613",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
