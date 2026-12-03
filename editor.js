@@ -155,7 +155,7 @@ let savedRange=null;    // Markierung während der Link-Eingabe
 const blocksEl=$("edBlocks");
 
 function newPost(){
-  return {id:null,status:"draft",type:"Spielbericht",team:"1. Herren",date:TODAY,title:"",teaser:"",cal:{on:false,d:"",time:"",venue:""},blocks:[{id:nid(),type:"p",html:""}],dirty:false};
+  return {id:null,status:"draft",type:"Spielbericht",team:"1. Herren",date:TODAY,title:"",teaser:"",cal:{on:false,d:"",time:"",end:"",venue:""},blocks:[{id:nid(),type:"p",html:""}],dirty:false};
 }
 function clonePost(p){
   return JSON.parse(JSON.stringify(p));
@@ -554,23 +554,25 @@ blocksEl.addEventListener("paste",e=>{
 });
 /* Optional: Beitrag zusätzlich als Vereinstermin in den Kalender (EVENTS in script.js).
    Nur veröffentlichte Beiträge erscheinen dort; der Termin hängt per postId am Beitrag. */
-function ensureCal(){if(!ed.cal)ed.cal={on:false,d:"",time:"",venue:""};return ed.cal;}
+function ensureCal(){if(!ed.cal)ed.cal={on:false,d:"",time:"",end:"",venue:""};return ed.cal;}
 function fillCal(){
   const c=ensureCal();
   $("pcal").checked=c.on;$("pcalFields").hidden=!c.on;
-  $("pcaldate").value=c.d||ed.date||TODAY;$("pcaltime").value=c.time||"";$("pcalvenue").value=c.venue||"";
+  $("pcaldate").value=c.d||ed.date||TODAY;$("pcaltime").value=c.time||"";$("pcalend").value=c.end||"";$("pcalvenue").value=c.venue||"";
 }
 $("pcal").addEventListener("change",()=>{const c=ensureCal();c.on=$("pcal").checked;if(c.on&&!c.d)c.d=ed.date||TODAY;fillCal();markDirty();updateChecks();});
-[["pcaldate","d"],["pcaltime","time"],["pcalvenue","venue"]].forEach(([id,key])=>{
+[["pcaldate","d"],["pcaltime","time"],["pcalend","end"],["pcalvenue","venue"]].forEach(([id,key])=>{
   $(id).addEventListener("input",()=>{ensureCal()[key]=$(id).value;markDirty();updateChecks();});
 });
 $("ptype").addEventListener("change",()=>{
   if(ed.type==="Veranstaltungshinweis"&&!ensureCal().on){ed.cal.on=true;ed.cal.d=ed.cal.d||ed.date||TODAY;fillCal();updateChecks();}
 });
+// "14:00–17:00" bzw. nur Beginn; ein Ende ohne Beginn wird als "bis 17:00" gezeigt.
+function calTime(c){return c.time?(c.end?c.time+"–"+c.end:c.time):(c.end?"bis "+c.end:"");}
 function syncPostEvent(p,remove){
   const i=EVENTS.findIndex(e=>e.postId===p.id);if(i>=0)EVENTS.splice(i,1);
   if(!remove&&p.status==="published"&&p.cal&&p.cal.on)
-    EVENTS.push({d:p.cal.d||p.date,time:p.cal.time||"",t:p.title,venue:p.cal.venue||"",postId:p.id,beispiel:false});
+    EVENTS.push({d:p.cal.d||p.date,time:calTime(p.cal),t:p.title,venue:p.cal.venue||"",postId:p.id,beispiel:false});
   renderEventsWidget();renderEventPreview();renderUpcoming();renderSpielplan();
 }
 function fillMeta(){
@@ -605,7 +607,8 @@ function updateChecks(){
   if(noAlt)list.push(["info",`${noAlt} Bild${noAlt===1?"":"er"} ohne Alternativtext (Barrierefreiheit)`]);
   const c=ensureCal();
   if(c.on&&!c.d)list.push(["err","Termin-Datum für den Kalender fehlt"]);
-  else if(c.on)list.push(["info",`Erscheint nach dem Veröffentlichen auch im Kalender (${fmtDate(c.d)})`]);
+  else if(c.on&&c.time&&c.end&&c.end<=c.time)list.push(["warn","Termin-Ende liegt nicht nach dem Beginn"]);
+  if(c.on&&c.d)list.push(["info",`Erscheint nach dem Veröffentlichen auch im Kalender (${fmtDate(c.d)})`]);
   if(!list.some(x=>x[0]==="err"||x[0]==="warn"))list.push(["ok","Bereit zur Veröffentlichung"]);
   const sym={err:"✕",warn:"⚠",info:"i",ok:"✓"};
   $("edChecks").innerHTML=list.map(([k,t])=>`<li class="c-${k}"><span aria-hidden="true">${sym[k]}</span>${esc(t)}</li>`).join("");
