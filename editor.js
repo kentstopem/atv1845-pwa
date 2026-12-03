@@ -155,7 +155,7 @@ let savedRange=null;    // Markierung während der Link-Eingabe
 const blocksEl=$("edBlocks");
 
 function newPost(){
-  return {id:null,status:"draft",type:"Spielbericht",team:"1. Herren",date:TODAY,title:"",teaser:"",blocks:[{id:nid(),type:"p",html:""}],dirty:false};
+  return {id:null,status:"draft",type:"Spielbericht",team:"1. Herren",date:TODAY,title:"",teaser:"",cal:{on:false,d:"",time:"",venue:""},blocks:[{id:nid(),type:"p",html:""}],dirty:false};
 }
 function clonePost(p){
   return JSON.parse(JSON.stringify(p));
@@ -552,8 +552,30 @@ blocksEl.addEventListener("paste",e=>{
 [["ptype","type"],["pteam","team"],["pdate","date"],["ptitle","title"],["pteaser","teaser"]].forEach(([id,key])=>{
   $(id).addEventListener("input",()=>{ed[key]=$(id).value;markDirty();updateChecks();});
 });
+/* Optional: Beitrag zusätzlich als Vereinstermin in den Kalender (EVENTS in script.js).
+   Nur veröffentlichte Beiträge erscheinen dort; der Termin hängt per postId am Beitrag. */
+function ensureCal(){if(!ed.cal)ed.cal={on:false,d:"",time:"",venue:""};return ed.cal;}
+function fillCal(){
+  const c=ensureCal();
+  $("pcal").checked=c.on;$("pcalFields").hidden=!c.on;
+  $("pcaldate").value=c.d||ed.date||TODAY;$("pcaltime").value=c.time||"";$("pcalvenue").value=c.venue||"";
+}
+$("pcal").addEventListener("change",()=>{const c=ensureCal();c.on=$("pcal").checked;if(c.on&&!c.d)c.d=ed.date||TODAY;fillCal();markDirty();updateChecks();});
+[["pcaldate","d"],["pcaltime","time"],["pcalvenue","venue"]].forEach(([id,key])=>{
+  $(id).addEventListener("input",()=>{ensureCal()[key]=$(id).value;markDirty();updateChecks();});
+});
+$("ptype").addEventListener("change",()=>{
+  if(ed.type==="Veranstaltungshinweis"&&!ensureCal().on){ed.cal.on=true;ed.cal.d=ed.cal.d||ed.date||TODAY;fillCal();updateChecks();}
+});
+function syncPostEvent(p,remove){
+  const i=EVENTS.findIndex(e=>e.postId===p.id);if(i>=0)EVENTS.splice(i,1);
+  if(!remove&&p.status==="published"&&p.cal&&p.cal.on)
+    EVENTS.push({d:p.cal.d||p.date,time:p.cal.time||"",t:p.title,venue:p.cal.venue||"",postId:p.id,beispiel:false});
+  renderEventsWidget();renderEventPreview();renderUpcoming();renderSpielplan();
+}
 function fillMeta(){
   $("ptype").value=ed.type;$("pteam").value=ed.team;$("pdate").value=ed.date;$("ptitle").value=ed.title;$("pteaser").value=ed.teaser||"";
+  fillCal();
   $("edHeading").textContent=ed.id?"Beitrag bearbeiten":"Neuen Beitrag verfassen";
   const pub=ed.id&&ed.status==="published";
   $("edPublish").textContent=pub?"Änderungen veröffentlichen":"Veröffentlichen";
@@ -581,7 +603,10 @@ function updateChecks(){
   });
   if(low)list.push(["warn",`${low} Bild${low===1?"":"er"} mit niedriger Auflösung – kann unscharf wirken`]);
   if(noAlt)list.push(["info",`${noAlt} Bild${noAlt===1?"":"er"} ohne Alternativtext (Barrierefreiheit)`]);
-  if(!list.length)list.push(["ok","Bereit zur Veröffentlichung"]);
+  const c=ensureCal();
+  if(c.on&&!c.d)list.push(["err","Termin-Datum für den Kalender fehlt"]);
+  else if(c.on)list.push(["info",`Erscheint nach dem Veröffentlichen auch im Kalender (${fmtDate(c.d)})`]);
+  if(!list.some(x=>x[0]==="err"||x[0]==="warn"))list.push(["ok","Bereit zur Veröffentlichung"]);
   const sym={err:"✕",warn:"⚠",info:"i",ok:"✓"};
   $("edChecks").innerHTML=list.map(([k,t])=>`<li class="c-${k}"><span aria-hidden="true">${sym[k]}</span>${esc(t)}</li>`).join("");
   return list;
@@ -611,20 +636,20 @@ function showConfirm(html){
 function savePost(status){
   const list=updateChecks();
   if(list.some(x=>x[0]==="err")){
-    setMode("edit");toast("Bitte zuerst einen Titel eingeben.");$("ptitle").focus();return;
+    setMode("edit");const e=list.find(x=>x[0]==="err")[1];toast(e==="Titel fehlt"?"Bitte zuerst einen Titel eingeben.":e+".");return;
   }
   const existing=ed.id&&POSTS.find(p=>p.id===ed.id);
   const data={
     type:ed.type,team:ed.team,date:ed.date||TODAY,title:ed.title.trim(),teaser:ed.teaser.trim(),
-    blocks:clonePost(cleanBlocks(ed.blocks)),status
+    blocks:clonePost(cleanBlocks(ed.blocks)),status,cal:clonePost(ensureCal())
   };
   let post;
   if(existing){Object.assign(existing,data);post=existing;}
   else{post=Object.assign({id:"p"+Date.now().toString(36),sc:"var(--red)",ic:"ball"},data);POSTS.push(post);}
-  renderBerichte();renderPostList();
+  renderBerichte();renderPostList();syncPostEvent(post);
   const warns=list.filter(x=>x[0]==="warn").length;
   if(status==="published"){
-    showConfirm(`✓ Veröffentlicht – erscheint sofort unter „Aktuelles“. <a href="#beitrag-${post.id}">Beitrag ansehen →</a>${warns?` (${warns} Hinweis${warns>1?"e":""} beachten)`:""}`);
+    showConfirm(`✓ Veröffentlicht – erscheint sofort unter „Aktuelles“${post.cal&&post.cal.on?" und im Kalender":""}. <a href="#beitrag-${post.id}">Beitrag ansehen →</a>${warns?` (${warns} Hinweis${warns>1?"e":""} beachten)`:""}`);
     loadIntoEditor(newPost(),true);setMode("edit");
   }else{
     ed.id=post.id;ed.status="draft";ed.dirty=false;fillMeta();
@@ -661,7 +686,7 @@ $("postList").addEventListener("click",e=>{
   if(del){
     if(del.classList.contains("armed")){
       const i=POSTS.findIndex(x=>x.id===del.dataset.del);
-      if(i>=0)POSTS.splice(i,1);
+      if(i>=0){syncPostEvent(POSTS[i],true);POSTS.splice(i,1);}
       if(ed.id===del.dataset.del)loadIntoEditor(newPost(),true);
       renderBerichte();renderPostList();toast("Beitrag gelöscht.");
     }else{

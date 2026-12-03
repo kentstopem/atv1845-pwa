@@ -213,6 +213,14 @@
               <div><label class="fl" for="pdate">Datum</label><input type="date" id="pdate" value="2026-10-01"></div>
               <div></div>
             </div>
+            <div class="cal-opt">
+              <label class="cal-check"><input type="checkbox" id="pcal"> <span><b>In den Kalender übernehmen</b><small>Erscheint zusätzlich als Vereinstermin im Kalender und unter „Kommende Termine“.</small></span></label>
+              <div class="cal-fields" id="pcalFields" hidden>
+                <div><label class="fl" for="pcaldate">Termin am</label><input type="date" id="pcaldate"></div>
+                <div><label class="fl" for="pcaltime">Uhrzeit <span class="opt">optional</span></label><input type="time" id="pcaltime"></div>
+                <div><label class="fl" for="pcalvenue">Ort <span class="opt">optional</span></label><input type="text" id="pcalvenue" placeholder="z. B. Vereinsheim"></div>
+              </div>
+            </div>
             <div>
               <label class="fl" for="ptitle">Titel</label>
               <input type="text" id="ptitle" class="title-in" placeholder="z. B. Deutlicher Heimsieg gegen Cöthener HC" autocomplete="off">

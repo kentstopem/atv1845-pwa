@@ -841,7 +841,7 @@ function renderSpielplan(){
       el.className="game verein";
       el.innerHTML=`
         <div class="gdate"><div class="wd">${WD[p.wd]}</div><div class="d">${p.d}</div><div class="mo">${MOA[p.m-1]}</div></div>
-        <div class="gmid"><div class="gmatch">${e.t}</div>
+        <div class="gmid"><div class="gmatch">${e.postId?`<a href="#beitrag-${e.postId}">${esc(e.t)}</a>`:e.t}</div>
           <div class="gmeta">${e.beispiel?'<span class="chip beispiel">Beispiel</span>':''}
             <span>🕑 ${timeH}</span><span>📍 ${e.venue||'—'}</span></div></div>
         <div class="gright"><span class="pill verein">Vereinstermin</span></div>`;

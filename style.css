@@ -324,7 +324,7 @@ footer.site .legal{margin-top:20px;padding-top:16px;border-top:1px solid var(--l
 .ed-head-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ed .fl,.fl{display:block;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:5px}
 .fl .opt{text-transform:none;letter-spacing:0;font-weight:500;margin-left:4px;opacity:.85}
-.ed input[type=text],.ed input[type=date],.ed input[type=url],.ed select,.ed textarea{
+.ed input[type=text],.ed input[type=date],.ed input[type=time],.ed input[type=url],.ed select,.ed textarea{
   width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;color:var(--ink);box-shadow:none}
 .ed textarea{resize:vertical;font-family:inherit;min-height:60px}
 .ed input:focus-visible,.ed select:focus-visible,.ed textarea:focus-visible,.rt:focus-visible{outline:2px solid var(--red);outline-offset:1px}
@@ -657,3 +657,12 @@ nav.main .news-link{margin-left:0;border-left:0;border-radius:8px}
 .sn-list .muted{font-size:12px}
 @media (max-width:480px){header.site .bar{gap:6px}header.site .spacer{display:none}.cal-m{padding:7px 4px;font-size:13px}.theme-seg{padding:2px}.theme-seg button{padding:4px 5px}.adm-toggle{padding-inline:6px}}
 @media (max-width:359px){.theme-seg{display:none}}
+
+/* Editor: Option „In den Kalender übernehmen“ */
+.cal-opt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.cal-check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.cal-check input{margin-top:3px;width:18px;height:18px;accent-color:var(--red)}
+.cal-check small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.cal-fields{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px;margin-top:12px}
+@media (max-width:640px){.cal-fields{grid-template-columns:1fr 1fr}.cal-fields>div:last-child{grid-column:1/-1}}
+.game.verein .gmatch a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
