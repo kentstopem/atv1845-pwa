@@ -565,6 +565,8 @@ $("pcal").addEventListener("change",()=>{const c=ensureCal();c.on=$("pcal").chec
   $(id).addEventListener("input",()=>{ensureCal()[key]=$(id).value;markDirty();updateChecks();});
 });
 $("ptype").addEventListener("change",()=>{
+  // Vereinsnachricht und Veranstaltungshinweis betreffen meist den ganzen Verein.
+  if(ed.type==="Vereinsnachricht"||ed.type==="Veranstaltungshinweis"){ed.team="Verein";$("pteam").value="Verein";}
   if(ed.type==="Veranstaltungshinweis"&&!ensureCal().on){ed.cal.on=true;fillCal();updateChecks();}
 });
 // "14:00–17:00" bzw. nur Beginn; ein Ende ohne Beginn wird als "bis 17:00" gezeigt.
