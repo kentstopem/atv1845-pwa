@@ -775,7 +775,8 @@ function seg(id,key){document.getElementById(id).addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   [...e.currentTarget.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");
   state[key]=b.dataset.v;renderSpielplan();});}
-seg("segBereich","bereich");seg("segGeschlecht","geschlecht");seg("segHeim","heim");seg("segArt","art");
+// Nur noch Heim/Auswärts, Team und Suche (03.12.2026); Bereich/Geschlecht/Art bleiben fest auf "alle".
+seg("segHeim","heim");
 teamSel.addEventListener("change",e=>{state.team=e.target.value;renderSpielplan();});
 document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value.toLowerCase();renderSpielplan();});
 
