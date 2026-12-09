@@ -1,5 +1,5 @@
 /* Service Worker ATV 1845 – Version wird von deploy.sh gesetzt. */
-const VERSION = "ef1c3027b7";
+const VERSION = "8a805feeb5";
 const SHELL = "atv-shell-" + VERSION;
 const RUNTIME = "atv-runtime";
 const SHELL_FILES = ["./", "index.html", "style.css", "script.js", "editor.js", "archiv.js",
